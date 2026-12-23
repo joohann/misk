@@ -1,3 +1,6 @@
+substitutions:
+  squirt_pulse: "150ms"
+
 esphome:
   name: ${device}
 
@@ -36,10 +39,6 @@ globals:
   - id: squirts
     type: float
     restore_value: yes
-  - id: press_duration
-    type: int
-    restore_value: no
-    initial_value: '0'
   - id: button_press_time
     type: float
     restore_value: no
@@ -53,9 +52,11 @@ script:
       - lambda: |-
           pinMode(${spray_pin}, OUTPUT);
           digitalWrite(${spray_pin}, HIGH);
-          delay(150);
+      - delay: ${squirt_pulse}
+      - lambda: |-
           digitalWrite(${spray_pin}, LOW);
           id(squirts) += 1;
+          id(can_level).update();
   - id: squirtTimer
     mode: restart
     then:
@@ -84,6 +85,7 @@ binary_sensor:
             float press_duration = (millis() - id(button_press_time)) / 1000.0;
             if (press_duration >= 5.0) {
               id(squirts) = 0;
+              id(can_level).update();
               ESP_LOGI("reset", "Spray counter reset to 0!");
             } else {
               id(spray_action).execute();
@@ -121,7 +123,9 @@ button:
     id: reset_spray_count
     on_press:
       then:
-        - lambda: 'id(squirts) = 0;'
+        - lambda: |-
+            id(squirts) = 0;
+            id(can_level).update();
 
 sensor:
   - platform: template
@@ -132,7 +136,7 @@ sensor:
     icon: mdi:spray-bottle
     update_interval: ${interval1}min
     lambda: |-
-      return ((${maxSquirts} - id(squirts)) / ${maxSquirts}) * 100;
+      return std::max(0.0f, ((${maxSquirts} - id(squirts)) / ${maxSquirts}) * 100.0f);
   - platform: wifi_signal
     name: "${device} WiFi Strength"
     update_interval: 60s

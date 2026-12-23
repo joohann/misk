@@ -84,7 +84,7 @@ esphome run misk-hallway.yaml
 | `device`        | Hostname and friendly-name base                    | `misk-bedroom`|
 | `spray_pin`     | GPIO pin driving the spray motor                   | `D8`          |
 | `interval1..5`  | Available intervals in minutes                     | `5`, `15`, …  |
-| `squirt_pulse`  | Spray pulse duration (reserved for future use)     | `150ms`       |
+| `squirt_pulse`  | Spray pulse duration                               | `150ms`       |
 | `maxSquirts`    | Estimate of max sprays per can (for the % sensor)  | `2500`        |
 
 ## Remote include via Git
@@ -107,7 +107,7 @@ packages:
 
 ## Notes
 
-- The `delay(150)` in the spray action is blocking. For 150ms this is fine in practice, but if you want to refactor it to non-blocking using an `output:` component, see the ESPHome docs.
+- The spray pulse is non-blocking and its length is set with `squirt_pulse`. If you leave it out, it defaults to `150ms`.
 - `restore_from_flash: true` keeps the spray counter across reboots — useful for maintaining a reasonably accurate fill level.
 
 ## License
